@@ -51,7 +51,9 @@ Open your tracker database in Notion, tap the three dots in the top right, tap *
 
 ### Picking the tracker
 
-In the app, paste the secret and tap **Connect**. It lists the databases the integration can see. Pick yours. If the list is empty, the sharing step above did not land.
+In the app, paste the secret and tap **Connect**. It lists the databases the integration can see. Pick yours, then check the name on the confirm screen before you tap **Connect** there: if you keep more than one month side by side, pick the current month, not last month. The app only reads the row whose `Day` title is today's date number, so the wrong month means ticks land on the wrong page.
+
+If the list is empty, the sharing step above did not land.
 
 You can also paste the database link in the second field instead of picking from the list.
 
