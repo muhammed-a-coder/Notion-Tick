@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK pieces
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sdk/bt" "$RUNNER_TEMP/sdk/plat"
+          curl -sSL -o "$RUNNER_TEMP/bt.zip" https://dl.google.com/android/repository/build-tools_r34-linux.zip
+          curl -sSL -o "$RUNNER_TEMP/plat.zip" https://dl.google.com/android/repository/platform-35_r02.zip
+          unzip -q "$RUNNER_TEMP/bt.zip" -d "$RUNNER_TEMP/sdk/bt"
+          unzip -q "$RUNNER_TEMP/plat.zip" -d "$RUNNER_TEMP/sdk/plat"
+
+      # No signing key lives in this repo, so CI proves the source compiles and
+      # produces an unsigned APK only. The APK on the releases page is signed
+      # by the key holder and is the one to install.
+      - name: Build the APK
+        run: |
+          chmod +x build.sh
+          ANDROID_HOME="$RUNNER_TEMP/sdk" ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotionTick-unsigned
+          path: out/NotionTick-unsigned.apk
