@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                saveAndSync(token, id, title);
+                                confirmDatabase(token, id, title);
                             }
                         });
                         return;
@@ -181,7 +181,23 @@ public class MainActivity extends Activity {
                     public void onClick(android.content.DialogInterface dialog, int which) {
                         JSONObject db = databases.optJSONObject(which);
                         if (db == null) return;
-                        saveAndSync(token, db.optString("id"), db.optString("title"));
+                        confirmDatabase(token, db.optString("id"), db.optString("title"));
+                    }
+                })
+                .show();
+    }
+
+    /** Shows the database title before anything is saved, so the wrong month is easy to catch. */
+    private void confirmDatabase(final String token, final String databaseId, final String title) {
+        String shown = title == null || title.isEmpty() ? "this database" : title;
+        new AlertDialog.Builder(this)
+                .setTitle(title == null || title.isEmpty() ? "Connect this database?" : title)
+                .setMessage("The widget will show the row in " + shown + " whose Day title is today's date number.\n\nIf you keep more than one month, check this is the current one.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Connect", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        saveAndSync(token, databaseId, title);
                     }
                 })
                 .show();
